@@ -1,0 +1,73 @@
+{
+  "scenarios": [
+    {
+      "id": "fedex_phishing",
+      "title": "FedEx delivery phishing",
+      "demo_text": "Someone pretending to be FedEx sent me a link. I entered my card details and ₹40,000 was taken from my HDFC account two minutes ago.",
+      "expected_extraction": {
+        "incident_type": "financial_cyber_fraud",
+        "fraud_method": "phishing",
+        "amount": 40000,
+        "currency": "INR",
+        "bank_or_provider": "HDFC Bank",
+        "time_elapsed_minutes": 2,
+        "missing": ["transaction_reference"],
+        "evidence": ["suspicious delivery link", "bank transaction alert"]
+      },
+      "notes": "Primary demo scenario. Use for hackathon video demo."
+    },
+    {
+      "id": "upi_collect_fraud",
+      "title": "UPI collect request fraud",
+      "demo_text": "I received a UPI collect request from someone claiming to be a customer service rep. I approved it thinking it was a refund, but ₹8,500 was deducted from my account immediately.",
+      "expected_extraction": {
+        "incident_type": "financial_cyber_fraud",
+        "fraud_method": "upi_fraud",
+        "amount": 8500,
+        "currency": "INR",
+        "bank_or_provider": null,
+        "missing": ["bank_or_provider", "transaction_reference", "exact_time"],
+        "evidence": ["UPI collect request", "payment notification"]
+      },
+      "notes": "UPI collect fraud — bank not explicitly stated."
+    },
+    {
+      "id": "kyc_impersonation",
+      "title": "KYC impersonation + malicious link",
+      "demo_text": "I got a call from someone saying they were from my bank and that my KYC was expiring. They sent me a link and asked me to fill my card details to update KYC. After I did, ₹22,000 was debited from my account.",
+      "expected_extraction": {
+        "incident_type": "financial_cyber_fraud",
+        "fraud_method": "kyc_fraud",
+        "amount": 22000,
+        "currency": "INR",
+        "bank_or_provider": null,
+        "missing": ["bank_or_provider", "transaction_reference", "phone_or_sender"],
+        "evidence": ["fake KYC call", "malicious KYC link", "account debit alert"]
+      },
+      "notes": "KYC impersonation — third scenario."
+    },
+    {
+      "id": "ambiguous_scam",
+      "title": "Ambiguous statement (uncertainty test)",
+      "demo_text": "I think someone may have scammed me.",
+      "expected_extraction": {
+        "incident_type": null,
+        "fraud_method": null,
+        "amount": null,
+        "currency": "INR",
+        "bank_or_provider": null,
+        "missing": ["all_fields"],
+        "evidence": []
+      },
+      "notes": "Must NOT return amount=40000 or any fabricated data. All fields must be null."
+    }
+  ],
+  "mock_limitations": [
+    "Bank contact is simulated — no real bank API is called",
+    "1930 helpline interaction is simulated — call.tel:1930 link opens on device, but Golden Hour does not verify the call",
+    "Government submission is simulated — no report is sent to CFCFRMS or any government system",
+    "No real financial credentials, Aadhaar, PAN, OTP, or personal data is processed",
+    "Reference IDs (GH-DEMO-xxxxx) are randomly generated — not official complaint numbers",
+    "Timeline timestamps are relative to app usage time — not real government system timestamps"
+  ]
+}
